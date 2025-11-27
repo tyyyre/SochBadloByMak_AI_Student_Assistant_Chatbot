@@ -147,6 +147,11 @@
         .hidden {
             display: none;
         }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
     </style>
 </head>
 <body>
@@ -155,7 +160,9 @@
     </header>
     <div class="container">
         <div id="public-page" class="chat-container">
-            <div class="chat-messages" id="chat-messages"></div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="loading">Loading FAQs...</div>
+            </div>
             <div class="chat-input">
                 <input type="text" id="user-input" placeholder="Ask a question...">
                 <button id="send-btn">Send</button>
@@ -172,6 +179,14 @@
             </div>
             <div id="admin-dashboard" class="hidden">
                 <h2>FAQ Management</h2>
+                
+                <div style="background: #e7f3ff; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <h3 style="margin-top: 0;">🧪 Test Your Chatbot</h3>
+                    <input type="text" id="test-question" placeholder="Try asking a question..." style="width: 70%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                    <button onclick="testQuestion()" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">Test</button>
+                    <div id="test-result" style="margin-top: 10px; padding: 10px; background: white; border-radius: 4px; display: none;"></div>
+                </div>
+                
                 <div class="add-faq">
                     <input type="text" id="new-question" placeholder="New Question">
                     <textarea id="new-answer" placeholder="New Answer"></textarea>
@@ -181,74 +196,27 @@
             </div>
         </div>
     </div>
-    <script>
-        // Default FAQs (combined from provided data)
-        const defaultFAQs = [
-            { question: "What is SochBadloByMak AI?", answer: "SochBadloByMak AI is an intelligent chatbot designed to guide students and provide quick answers." },
-            { question: "Who created SochBadloByMak AI?", answer: "SochBadloByMak AI was created by an ambassador of SochBadloByMak, with the mission to help students learn smarter." },
-            { question: "How does SochBadloByMak AI work?", answer: "It works using advanced AI technology that understands your questions and provides accurate responses." },
-            { question: "Is SochBadloByMak AI free?", answer: "Yes, it is free for general use." },
-            { question: "What can I ask SochBadloByMak AI?", answer: "You can ask academic questions, general FAQs, or anything you need help with." },
-            { question: "Is SochBadloByMak AI available 24/7?", answer: "Yes, the chatbot is always available." },
-            { question: "Does it support multiple languages?", answer: "It currently supports English, and more languages may be added soon." },
-            { question: "Where can I use it?", answer: "You can use it on the official website and future mobile versions." },
-            { question: "Is it safe?", answer: "Yes, your information is kept private and secure." },
-            { question: "What makes it different?", answer: "It is designed specifically for students and explains topics simply." },
-            { question: "What features does it offer?", answer: "It offers academic help, summaries, FAQs, motivation, and more." },
-            { question: "Can it answer academic questions?", answer: "Yes, across many subjects." },
-            { question: "Can it help with homework?", answer: "Yes, it can guide you with homework-related doubts." },
-            { question: "Does it give step-by-step answers?", answer: "Yes, where needed." },
-            { question: "Can I ask personal study doubts?", answer: "Yes, you can ask educational or motivational doubts." },
-            { question: "Do I need an account?", answer: "No account is needed for basic chat." },
-            { question: "Can I save chats?", answer: "Some future versions may support this." },
-            { question: "Is there a mobile app?", answer: "A mobile app may be launched soon." },
-            { question: "Can it give career guidance?", answer: "Yes, based on your interests." },
-            { question: "Does it give exam tips?", answer: "Yes, it provides smart preparation strategies." },
-            { question: "Can it summarize notes?", answer: "Yes, it can convert long notes into short points." },
-            { question: "Can it check grammar?", answer: "Yes, it can improve grammar and writing." },
-            { question: "Why is it not responding?", answer: "Refresh your page or check your internet." },
-            { question: "Why is it slow?", answer: "Possibly due to traffic or weak connection." },
-            { question: "Does it store my data?", answer: "Only minimal data needed to improve the experience." },
-            { question: "Are my chats private?", answer: "Yes, chats are private and not shared." },
-            { question: "What does 'SochBadloByMak' mean?", answer: "It means change your thinking, created by Sir Mak, the CEO of SochBadloByMak." },
-            { question: "What is the mission?", answer: "To support students and promote smart learning." },
-            { question: "Who owns the AI?", answer: "It is an independent educational AI created by an ambassador of SochBadloByMak." },
-            { question: "How do I give feedback?", answer: "Use the feedback section on the site." },
-            { question: "Why should I trust the answers?", answer: "The system provides reliable, student-friendly responses." },
-            { question: "admission", answer: "For admission details, please contact us on WhatsApp: +92 331 5014353" },
-            { question: "how to take admission", answer: "For admission process, message on WhatsApp: +92 331 5014353" },
-            { question: "fees", answer: "For fee details, kindly contact our official WhatsApp: +92 331 5014353" },
-            { question: "fee", answer: "Please contact WhatsApp: +92 331 5014353 for complete fee structure." },
-            { question: "founder", answer: "SochBadloByMak is founded by Sir Muhammad Ahmed Khan (Sir MAK), CEO of SochBadloByMak." },
-            { question: "who is sir mak", answer: "Sir MAK (Muhammad Ahmed Khan) is the CEO of SochBadloByMak and mentor of thousands of students." },
-            { question: "what is sochbadlobymak", answer: "It is an online institute teaching Matric and FSC Federal Board students in Pakistan." },
-            { question: "classes", answer: "We offer classes for 9th, 10th, 11th (FSC 1) and 12th (FSC 2)." },
-            { question: "subjects", answer: "We teach all Federal Board subjects including Math, Physics, Chemistry, Biology, English, etc." },
-            { question: "notes", answer: "Yes! We provide high-quality PDF notes for every chapter." },
-            { question: "recorded lectures", answer: "Yes, all lectures are available in recorded form 24/7." },
-            { question: "mcqs", answer: "Yes, chapter-wise and topic-wise MCQs practice is available." },
-            { question: "guess papers", answer: "Yes! Guess papers are uploaded before exams to help students score high." },
-            { question: "live classes", answer: "Yes, we conduct regular live classes along with recorded lectures." },
-            { question: "youtube", answer: "Here is our YouTube channel: https://www.youtube.com/@SochBadloByMAK" },
-            { question: "counselling", answer: "Yes, we offer proper counselling sessions for students." },
-            { question: "mentors", answer: "Experienced topper mentors guide students with strategies and study plans." },
-            { question: "federal board", answer: "Yes, SochBadloByMak teaches Federal Board syllabus for Matric and FSC." },
-            { question: "one shot", answer: "We conduct One-Shot Revision classes before exams." },
-            { question: "tests", answer: "Yes, we take regular tests and evaluate them for student improvement." },
-            { question: "help", answer: "I am here to help! Ask anything related to classes, notes, lectures, or admission." }
-        ];
 
-        // Initialize FAQ database from LocalStorage, fallback to defaultFAQs
-        let faqDatabase = JSON.parse(localStorage.getItem('faqDatabase')) || defaultFAQs;
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-        // Save to LocalStorage if it was empty
-        if (!localStorage.getItem('faqDatabase')) {
-            localStorage.setItem('faqDatabase', JSON.stringify(faqDatabase));
-        }
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://jcpfaphxyffnsuwwtymo.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpjcGZhcGh4eWZmbnN1d3d0eW1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQyNjM3OTQsImV4cCI6MjA3OTgzOTc5NH0.NPeiXy5fowWdHiVOqWpAGRRJSAi_Qvrxay8kPHLjOa8';
+        const SUPABASE_SERVICE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpjcGZhcGh4eWZmbnN1d3d0eW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2NDI2Mzc5NCwiZXhwIjoyMDc5ODM5Nzk0fQ.9DVzAfl25jnNOKOS4q0NQiTNydZ3uWnlyxyUN3FiheM';
+        
+        // Public client for reading (anyone can use)
+        const supabasePublic = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        // Admin client for writing (bypasses RLS)
+        const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
+
+        // In-memory FAQ cache
+        let faqDatabase = [];
 
         // Admin credentials
         const adminUsername = 'admin';
-        const adminPassword = 'password';
+        const adminPassword = 'IQplz6GPVSYPwPkw';
 
         // Elements
         const publicPage = document.getElementById('public-page');
@@ -261,6 +229,28 @@
         const loginBtn = document.getElementById('login-btn');
         const addBtn = document.getElementById('add-btn');
         const faqList = document.getElementById('faq-list');
+
+        // Load FAQs from Supabase
+        async function loadFAQs() {
+            try {
+                const { data, error } = await supabasePublic
+                    .from('faqs')
+                    .select('*')
+                    .order('created_at', { ascending: true });
+
+                if (error) throw error;
+
+                faqDatabase = data || [];
+                chatMessages.innerHTML = '';
+                addMessage("Hello! Ask me anything about our services.");
+            } catch (error) {
+                console.error("Error loading FAQs:", error);
+                chatMessages.innerHTML = '<div class="bot-message">Error loading FAQs. Please make sure the "faqs" table exists in Supabase.</div>';
+            }
+        }
+
+        // Initial load
+        loadFAQs();
 
         // Routing based on hash
         function checkRoute() {
@@ -277,31 +267,136 @@
         checkRoute();
 
         // Chatbot logic
-        function addMessage(text, isUser = false) {
+        function addMessage(text, isUser = false, isConfidence = false) {
             const messageDiv = document.createElement('div');
-            messageDiv.className = message ${isUser ? 'user-message' : 'bot-message'};
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            if (isConfidence) {
+                messageDiv.style.fontSize = '0.85em';
+                messageDiv.style.fontStyle = 'italic';
+                messageDiv.style.opacity = '0.8';
+            }
             messageDiv.textContent = text;
             chatMessages.appendChild(messageDiv);
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
-        function findAnswer(question) {
-            const lowerQuestion = question.toLowerCase();
-            for (let faq of faqDatabase) {
-                const lowerFaqQuestion = faq.question.toLowerCase();
-                if (lowerQuestion === lowerFaqQuestion || lowerQuestion.includes(lowerFaqQuestion) || lowerFaqQuestion.includes(lowerQuestion)) {
-                    return faq.answer;
+        // Extract keywords from text (remove common stop words)
+        function extractKeywords(text) {
+            const stopWords = ['a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'for', 'from', 'has', 'he', 'in', 'is', 'it', 'its', 'of', 'on', 'that', 'the', 'to', 'was', 'will', 'with', 'what', 'when', 'where', 'who', 'how', 'can', 'could', 'should', 'would', 'do', 'does', 'did', 'i', 'you', 'we', 'they', 'my', 'your', 'our', 'their'];
+            const words = text.toLowerCase()
+                .replace(/[^\w\s]/g, '') // Remove punctuation
+                .split(/\s+/)
+                .filter(word => word.length > 2 && !stopWords.includes(word));
+            return words;
+        }
+
+        // Calculate similarity score between two texts
+        function calculateSimilarity(question, faqQuestion) {
+            const questionKeywords = extractKeywords(question);
+            const faqKeywords = extractKeywords(faqQuestion);
+            
+            if (questionKeywords.length === 0 || faqKeywords.length === 0) return 0;
+            
+            // Count matching keywords
+            let matches = 0;
+            for (let keyword of questionKeywords) {
+                for (let faqKeyword of faqKeywords) {
+                    // Exact match
+                    if (keyword === faqKeyword) {
+                        matches += 2;
+                    }
+                    // Partial match (one contains the other)
+                    else if (keyword.includes(faqKeyword) || faqKeyword.includes(keyword)) {
+                        matches += 1;
+                    }
+                    // Fuzzy match using Levenshtein-like approach
+                    else if (keyword.length > 3 && faqKeyword.length > 3) {
+                        const similarity = calculateWordSimilarity(keyword, faqKeyword);
+                        if (similarity > 0.7) {
+                            matches += 1;
+                        }
+                    }
                 }
             }
-            return "Sorry, I don’t have an answer for that yet. Please contact admin.";
+            
+            // Calculate percentage match
+            const score = matches / Math.max(questionKeywords.length, faqKeywords.length);
+            return score;
+        }
+
+        // Simple string similarity (Dice coefficient)
+        function calculateWordSimilarity(str1, str2) {
+            const bigrams1 = getBigrams(str1);
+            const bigrams2 = getBigrams(str2);
+            
+            const intersection = bigrams1.filter(b => bigrams2.includes(b)).length;
+            return (2 * intersection) / (bigrams1.length + bigrams2.length);
+        }
+
+        // Get bigrams from string
+        function getBigrams(str) {
+            const bigrams = [];
+            for (let i = 0; i < str.length - 1; i++) {
+                bigrams.push(str.substring(i, i + 2));
+            }
+            return bigrams;
+        }
+
+        function findAnswerWithConfidence(question) {
+            const lowerQuestion = question.toLowerCase();
+            
+            // First try exact match
+            for (let faq of faqDatabase) {
+                const lowerFaqQuestion = faq.question.toLowerCase();
+                if (lowerQuestion === lowerFaqQuestion) {
+                    return {
+                        answer: faq.answer,
+                        confidence: 1.0,
+                        matchedQuestion: faq.question
+                    };
+                }
+            }
+            
+            // Then try keyword-based similarity matching
+            let bestMatch = null;
+            let bestScore = 0;
+            
+            for (let faq of faqDatabase) {
+                const score = calculateSimilarity(question, faq.question);
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMatch = faq;
+                }
+            }
+            
+            // Return match if confidence is high enough (threshold: 0.4)
+            if (bestMatch && bestScore > 0.4) {
+                return {
+                    answer: bestMatch.answer,
+                    confidence: bestScore,
+                    matchedQuestion: bestMatch.question
+                };
+            }
+            
+            return {
+                answer: "Sorry, I don't have an answer for that yet. Please contact admin.",
+                confidence: 0,
+                matchedQuestion: null
+            };
         }
 
         sendBtn.addEventListener('click', () => {
             const question = userInput.value.trim();
             if (question) {
                 addMessage(question, true);
-                const answer = findAnswer(question);
-                addMessage(answer);
+                const result = findAnswerWithConfidence(question);
+                
+                if (result.confidence > 0.4) {
+                    addMessage(result.answer);
+                } else {
+                    addMessage("Sorry, I don't have an answer for that yet. Please contact admin.");
+                }
+                
                 userInput.value = '';
             }
         });
@@ -326,57 +421,124 @@
         });
 
         // Add FAQ
-        addBtn.addEventListener('click', () => {
+        addBtn.addEventListener('click', async () => {
             const question = document.getElementById('new-question').value.trim();
             const answer = document.getElementById('new-answer').value.trim();
             if (question && answer) {
-                faqDatabase.push({ question, answer });
-                localStorage.setItem('faqDatabase', JSON.stringify(faqDatabase));
-                document.getElementById('new-question').value = '';
-                document.getElementById('new-answer').value = '';
-                renderFAQs();
+                try {
+                    // Use admin client for write operations
+                    const { error } = await supabaseAdmin
+                        .from('faqs')
+                        .insert([{ question, answer }]);
+
+                    if (error) throw error;
+
+                    document.getElementById('new-question').value = '';
+                    document.getElementById('new-answer').value = '';
+                    await loadFAQs();
+                    renderFAQs();
+                    alert('FAQ added successfully!');
+                } catch (error) {
+                    console.error("Error adding FAQ:", error);
+                    alert("Error adding FAQ: " + error.message);
+                }
             }
         });
 
-        // Render FAQs
-        function renderFAQs() {
+        // Render FAQs in admin panel
+        async function renderFAQs() {
+            await loadFAQs();
             faqList.innerHTML = '';
-            faqDatabase.forEach((faq, index) => {
+            faqDatabase.forEach((faq) => {
+                const keywords = extractKeywords(faq.question);
                 const faqItem = document.createElement('div');
                 faqItem.className = 'faq-item';
                 faqItem.innerHTML = `
                     <strong>Q:</strong> ${faq.question}<br>
-                    <strong>A:</strong> ${faq.answer}
-                    <button class="edit-btn" data-index="${index}">Edit</button>
-                    <button class="delete-btn" data-index="${index}">Delete</button>
+                    <strong>A:</strong> ${faq.answer}<br>
+                    <strong>🔑 Keywords:</strong> <span style="color: #007bff; font-size: 0.9em;">${keywords.join(', ')}</span>
+                    <button class="edit-btn" data-id="${faq.id}">Edit</button>
+                    <button class="delete-btn" data-id="${faq.id}">Delete</button>
                 `;
                 faqList.appendChild(faqItem);
             });
 
             // Edit and Delete event listeners
             document.querySelectorAll('.edit-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const index = e.target.dataset.index;
-                    const newQuestion = prompt('Edit Question:', faqDatabase[index].question);
-                    const newAnswer = prompt('Edit Answer:', faqDatabase[index].answer);
+                btn.addEventListener('click', async (e) => {
+                    const id = e.target.dataset.id;
+                    const faq = faqDatabase.find(f => f.id == id);
+                    const newQuestion = prompt('Edit Question:', faq.question);
+                    const newAnswer = prompt('Edit Answer:', faq.answer);
                     if (newQuestion !== null && newAnswer !== null) {
-                        faqDatabase[index] = { question: newQuestion, answer: newAnswer };
-                        localStorage.setItem('faqDatabase', JSON.stringify(faqDatabase));
-                        renderFAQs();
+                        try {
+                            // Use admin client for write operations
+                            const { error } = await supabaseAdmin
+                                .from('faqs')
+                                .update({ question: newQuestion, answer: newAnswer })
+                                .eq('id', id);
+
+                            if (error) throw error;
+                            renderFAQs();
+                        } catch (error) {
+                            console.error("Error updating FAQ:", error);
+                            alert("Error updating FAQ: " + error.message);
+                        }
                     }
                 });
             });
 
             document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const index = e.target.dataset.index;
+                btn.addEventListener('click', async (e) => {
+                    const id = e.target.dataset.id;
                     if (confirm('Are you sure you want to delete this FAQ?')) {
-                        faqDatabase.splice(index, 1);
-                        localStorage.setItem('faqDatabase', JSON.stringify(faqDatabase));
-                        renderFAQs();
+                        try {
+                            // Use admin client for write operations
+                            const { error } = await supabaseAdmin
+                                .from('faqs')
+                                .delete()
+                                .eq('id', id);
+
+                            if (error) throw error;
+                            renderFAQs();
+                        } catch (error) {
+                            console.error("Error deleting FAQ:", error);
+                            alert("Error deleting FAQ: " + error.message);
+                        }
                     }
                 });
             });
+        }
+
+        // Test question function for admin
+        window.testQuestion = function() {
+            const question = document.getElementById('test-question').value.trim();
+            const resultDiv = document.getElementById('test-result');
+            
+            if (!question) {
+                resultDiv.style.display = 'none';
+                return;
+            }
+            
+            const result = findAnswerWithConfidence(question);
+            
+            let resultHTML = '';
+            if (result.confidence > 0.4) {
+                const confidenceColor = result.confidence > 0.8 ? '#28a745' : result.confidence > 0.6 ? '#ffc107' : '#ff9800';
+                resultHTML = `
+                    <strong style="color: ${confidenceColor};">Confidence: ${Math.round(result.confidence * 100)}%</strong><br>
+                    <strong>Matched Question:</strong> ${result.matchedQuestion}<br>
+                    <strong>Answer:</strong> ${result.answer}
+                `;
+            } else {
+                resultHTML = `
+                    <strong style="color: #dc3545;">No Match Found</strong><br>
+                    Consider adding this question to your FAQ database.
+                `;
+            }
+            
+            resultDiv.innerHTML = resultHTML;
+            resultDiv.style.display = 'block';
         }
     </script>
 </body>
